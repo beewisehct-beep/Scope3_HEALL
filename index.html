@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEALL Platform — Scope 3 Data Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#0D2D4F;--navy-mid:#1A5276;--navy-light:#D6EAF8;--navy-pale:#EBF5FB;
+    --green:#145A32;--green-mid:#1E8449;--green-light:#D5F5E3;--green-pale:#EAFAF1;
+    --orange:#784212;--orange-mid:#E67E22;--orange-light:#FDEBD0;--orange-pale:#FEF9E7;
+    --teal:#0E6655;--teal-mid:#148F77;--teal-light:#D1F2EB;
+    --red:#922B21;--red-light:#FADBD8;
+    --gray1:#F8F9FA;--gray2:#ECEFF1;--gray3:#CFD8DC;--gray4:#90A4AE;--gray5:#546E7A;--gray6:#263238;
+    --white:#FFFFFF;--text:#1A252F;--text-muted:#546E7A;
+    --radius:10px;--radius-lg:16px;--shadow:0 2px 12px rgba(13,45,79,.08);
+    --font:'Sarabun',sans-serif;
+  }
+  html,body{height:100%;font-family:var(--font);background:#F0F4F8;color:var(--text);font-size:15px;line-height:1.6}
+
+  /* LAYOUT */
+  .shell{display:grid;grid-template-columns:240px 1fr;grid-template-rows:60px 1fr;min-height:100vh}
+
+  /* TOPBAR */
+  .topbar{grid-column:1/-1;background:var(--navy);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100}
+  .topbar .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .topbar .logo-mark{width:32px;height:32px;background:linear-gradient(135deg,#4FC3F7,#0288D1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;letter-spacing:.5px}
+  .topbar .logo-text{color:#fff;font-size:18px;font-weight:600;letter-spacing:.5px}
+  .topbar .logo-sub{color:#90CAF9;font-size:12px;font-weight:400}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .badge-year{background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#4FC3F7;display:flex;align-items:center;justify-content:center;color:#0D2D4F;font-weight:700;font-size:12px;cursor:pointer}
+
+  /* SIDEBAR */
+  .sidebar{background:var(--navy);padding:16px 0;overflow-y:auto;position:sticky;top:60px;height:calc(100vh - 60px)}
+  .sidebar-section{padding:8px 20px 4px;font-size:11px;font-weight:600;color:#90A4AE;letter-spacing:1.2px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;color:#B0BEC5;font-size:14px;font-weight:400;cursor:pointer;border-left:3px solid transparent;transition:.15s}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:rgba(79,195,247,.12);color:#4FC3F7;border-left-color:#4FC3F7;font-weight:500}
+  .nav-item .nav-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+  .nav-badge{margin-left:auto;background:#E67E22;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600}
+
+  /* MAIN */
+  .main{padding:24px;overflow-y:auto}
+
+  /* PAGE HEADER */
+  .page-header{margin-bottom:24px}
+  .breadcrumb{font-size:12px;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .breadcrumb span{color:var(--text)}
+  .page-title{font-size:24px;font-weight:700;color:var(--navy);line-height:1.2}
+  .page-subtitle{font-size:14px;color:var(--text-muted);margin-top:4px}
+
+  /* SCOPE BANNER */
+  .scope-banner{background:var(--navy);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+  .scope-banner::after{content:'';position:absolute;right:-20px;top:-20px;width:160px;height:160px;border-radius:50%;background:rgba(79,195,247,.08);pointer-events:none}
+  .scope-banner::before{content:'';position:absolute;right:60px;bottom:-40px;width:100px;height:100px;border-radius:50%;background:rgba(79,195,247,.05);pointer-events:none}
+  .scope-num{background:rgba(79,195,247,.2);color:#4FC3F7;border-radius:10px;padding:4px 14px;font-size:13px;font-weight:700;white-space:nowrap;letter-spacing:.5px}
+  .scope-label{color:#fff;font-size:15px;font-weight:500}
+  .scope-meta{color:#90CAF9;font-size:13px;margin-top:2px}
+  .scope-pills{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .scope-pill{background:rgba(255,255,255,.1);color:#B3E5FC;padding:4px 12px;border-radius:20px;font-size:12px;white-space:nowrap}
+  .scope-pill.active{background:rgba(79,195,247,.25);color:#4FC3F7}
+
+  /* KPI ROW */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .kpi-card{background:#fff;border-radius:var(--radius);padding:16px;border:1px solid var(--gray2);position:relative}
+  .kpi-label{font-size:12px;color:var(--text-muted);font-weight:500;margin-bottom:6px}
+  .kpi-value{font-size:22px;font-weight:700;line-height:1}
+  .kpi-unit{font-size:11px;color:var(--text-muted);margin-left:3px;font-weight:400}
+  .kpi-delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:10px;margin-top:6px;font-weight:500}
+  .kpi-delta.down{background:var(--green-light);color:var(--green)}
+  .kpi-delta.up{background:var(--red-light);color:var(--red)}
+  .kpi-delta.neu{background:var(--gray2);color:var(--gray5)}
+  .kpi-accent{position:absolute;top:0;right:0;width:4px;height:100%;border-radius:0 var(--radius) var(--radius) 0}
+
+  /* UPLOAD SECTION */
+  .upload-section{margin-bottom:24px}
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .section-title{font-size:17px;font-weight:700;color:var(--navy)}
+  .section-subtitle{font-size:13px;color:var(--text-muted);margin-top:2px}
+  .section-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+
+  .upload-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+
+  .module-card{background:#fff;border-radius:var(--radius-lg);border:1px solid var(--gray2);overflow:hidden;transition:.2s}
+  .module-card:hover{border-color:var(--gray3);box-shadow:var(--shadow)}
+  .module-header{padding:16px 20px 14px;border-bottom:1px solid var(--gray2);display:flex;align-items:flex-start;gap:12px}
+  .module-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .module-title{font-size:15px;font-weight:700;color:var(--navy);line-height:1.2}
+  .module-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+  .module-scope-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:4px;display:inline-block}
+
+  .module-body{padding:16px 20px}
+
+  /* TABS */
+  .tab-row{display:flex;gap:4px;background:var(--gray1);border-radius:8px;padding:3px;margin-bottom:14px}
+  .tab-btn{flex:1;padding:6px 10px;border-radius:6px;border:none;background:none;font-family:var(--font);font-size:13px;color:var(--text-muted);cursor:pointer;font-weight:500;transition:.15s}
+  .tab-btn.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+  /* FORM FIELDS */
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .field-row.full{grid-template-columns:1fr}
+  .field-group{display:flex;flex-direction:column;gap:4px}
+  .field-label{font-size:12px;font-weight:600;color:var(--gray5)}
+  .field-required{color:#E67E22}
+  .field-input,.field-select{font-family:var(--font);font-size:13px;padding:7px 10px;border:1px solid var(--gray3);border-radius:7px;background:#fff;color:var(--text);outline:none;transition:.15s;width:100%}
+  .field-input:focus,.field-select:focus{border-color:var(--navy-mid);box-shadow:0 0 0 2px var(--navy-pale)}
+  .field-hint{font-size:11px;color:var(--text-muted)}
+
+  /* WASTE TYPE GRID */
+  .waste-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .waste-input-card{background:var(--gray1);border:1px solid var(--gray2);border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+  .waste-input-card:hover{border-color:var(--gray3)}
+  .waste-input-card.filled{border-color:#1E8449;background:var(--green-pale)}
+  .waste-type-label{font-size:11px;color:var(--text-muted);margin-bottom:5px;font-weight:500}
+  .waste-type-val{font-size:16px;font-weight:700;color:var(--navy)}
+  .waste-type-unit{font-size:10px;color:var(--text-muted)}
+  .waste-total-bar{background:var(--navy-pale);border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+  .waste-total-label{font-size:13px;font-weight:600;color:var(--navy)}
+  .waste-total-val{font-size:18px;font-weight:700;color:var(--navy-mid)}
+
+  /* OCR ZONE */
+  .ocr-zone{border:1.5px dashed var(--gray3);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;transition:.2s;background:var(--gray1);position:relative;overflow:hidden}
+  .ocr-zone:hover{border-color:var(--orange-mid);background:var(--orange-pale)}
+  .ocr-zone.active-ocr{border-color:#E67E22;background:var(--orange-pale)}
+  .ocr-icon{font-size:28px;margin-bottom:6px;display:block}
+  .ocr-text{font-size:13px;font-weight:600;color:var(--text-muted)}
+  .ocr-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .ocr-badge{display:inline-flex;align-items:center;gap:4px;background:#E67E22;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:8px}
+  .ocr-result{background:var(--orange-pale);border:1px solid #F39C12;border-radius:8px;padding:10px;margin-top:10px;text-align:left}
+  .ocr-result-title{font-size:11px;font-weight:700;color:#784212;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+  .ocr-result-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(120,66,18,.1)}
+  .ocr-result-row:last-child{border-bottom:none;font-weight:600;color:#784212}
+  .ocr-result-key{color:var(--text-muted)}
+  .ocr-result-val{font-weight:600;color:var(--text)}
+
+  /* WATER MODULE */
+  .meter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .meter-card{background:var(--navy-pale);border:1px solid var(--navy-light);border-radius:8px;padding:12px}
+  .meter-point{font-size:11px;font-weight:700;color:var(--navy-mid);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  .meter-reading{font-size:22px;font-weight:700;color:var(--navy)}
+  .meter-unit{font-size:11px;color:var(--text-muted)}
+  .meter-delta{font-size:11px;color:var(--green-mid);margin-top:2px;font-weight:500}
+  .water-calc-box{background:var(--navy);border-radius:8px;padding:12px 14px;margin-top:10px}
+  .water-calc-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:rgba(255,255,255,.7)}
+  .water-calc-row.total{border-top:1px solid rgba(255,255,255,.15);margin-top:4px;padding-top:6px;color:#fff;font-weight:700;font-size:14px}
+  .water-calc-val{font-weight:600;color:#fff}
+  .water-calc-row.total .water-calc-val{color:#4FC3F7;font-size:15px}
+
+  /* GHG SUMMARY */
+  .ghg-panel{background:#fff;border-radius:var(--radius-lg);border:1px solid var(--gray2);padding:20px;margin-bottom:24px}
+  .ghg-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .ghg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .ghg-item{background:var(--gray1);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+  .ghg-item::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:var(--radius) 0 0 var(--radius)}
+  .ghg-item.water::before{background:#1A5276}
+  .ghg-item.general::before{background:#1E8449}
+  .ghg-item.infectious::before{background:#E67E22}
+  .ghg-item-label{font-size:11px;color:var(--text-muted);font-weight:500;margin-bottom:4px}
+  .ghg-item-val{font-size:20px;font-weight:700;color:var(--navy)}
+  .ghg-item-unit{font-size:11px;color:var(--text-muted)}
+  .ghg-chart-area{height:56px;position:relative;background:var(--gray1);border-radius:8px;overflow:hidden;margin-bottom:14px}
+  .ghg-bar-seg{position:absolute;height:100%;top:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;transition:.4s}
+  .ghg-target-row{display:flex;align-items:center;gap:10px;background:var(--green-pale);border:1px solid var(--green-light);border-radius:8px;padding:10px 14px}
+  .ghg-target-icon{width:28px;height:28px;background:var(--green-mid);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0}
+  .ghg-target-text{font-size:13px;font-weight:600;color:var(--green)}
+  .ghg-target-sub{font-size:11px;color:var(--text-muted)}
+
+  /* ACTION FOOTER */
+  .action-footer{display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--gray2)}
+  .btn{font-family:var(--font);font-size:13px;font-weight:600;padding:8px 18px;border-radius:8px;cursor:pointer;border:none;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:var(--navy-mid);color:#fff}
+  .btn-primary:hover{background:var(--navy)}
+  .btn-secondary{background:var(--gray1);color:var(--gray5);border:1px solid var(--gray3)}
+  .btn-secondary:hover{background:var(--gray2)}
+  .btn-ghost{background:none;color:var(--text-muted);padding:8px 10px}
+  .btn-ghost:hover{background:var(--gray1);color:var(--text)}
+  .btn-ocr{background:var(--orange-mid);color:#fff}
+  .btn-ocr:hover{background:#D35400}
+  .required-note{font-size:11px;color:var(--text-muted);margin-left:auto}
+
+  /* STATUS CHIPS */
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+  .chip-success{background:var(--green-light);color:var(--green)}
+  .chip-warning{background:var(--orange-light);color:var(--orange)}
+  .chip-info{background:var(--navy-pale);color:var(--navy-mid)}
+
+  /* TIMELINE */
+  .timeline{display:flex;align-items:center;gap:0;margin-bottom:20px}
+  .timeline-step{flex:1;position:relative;text-align:center}
+  .timeline-step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--gray3);z-index:0}
+  .timeline-step.done:not(:last-child)::after{background:var(--green-mid)}
+  .timeline-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--gray3);background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-muted);margin:0 auto 6px;position:relative;z-index:1}
+  .timeline-step.done .timeline-dot{background:var(--green-mid);border-color:var(--green-mid);color:#fff}
+  .timeline-step.current .timeline-dot{background:var(--navy-mid);border-color:var(--navy-mid);color:#fff}
+  .timeline-label{font-size:11px;color:var(--text-muted);font-weight:500}
+  .timeline-step.done .timeline-label{color:var(--green)}
+  .timeline-step.current .timeline-label{color:var(--navy);font-weight:600}
+
+  /* HISTORY TABLE */
+  .history-table{width:100%;border-collapse:collapse;font-size:13px}
+  .history-table th{background:var(--gray1);padding:8px 12px;text-align:left;font-weight:600;color:var(--text-muted);font-size:11px;border-bottom:1px solid var(--gray2)}
+  .history-table td{padding:9px 12px;border-bottom:1px solid var(--gray2);color:var(--text)}
+  .history-table tr:hover td{background:var(--gray1)}
+  .history-table tr:last-child td{border-bottom:none}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr;grid-template-rows:60px 1fr}
+    .sidebar{display:none}
+    .kpi-grid{grid-template-columns:repeat(2,1fr)}
+    .upload-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">H</div>
+    <div>
+      <div class="logo-text">HEALL</div>
+      <div class="logo-sub">Health &amp; Environment Analytics</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge-year">ปีงบประมาณ 2568</span>
+    <span style="color:#90CAF9;font-size:13px;font-weight:500">คณะแพทยศาสตร์ศิริราชพยาบาล</span>
+    <div class="avatar">สน</div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div style="padding:14px 20px 8px">
+    <div style="font-size:11px;color:#90A4AE;letter-spacing:1px;font-weight:600;text-transform:uppercase;margin-bottom:6px">ภาพรวม</div>
+    <div class="nav-item" onclick="setPage(this,'dash')">
+      <span style="font-size:16px">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="setPage(this,'report')">
+      <span style="font-size:16px">📋</span> รายงาน CFO
+    </div>
+  </div>
+  <div class="sidebar-section" style="margin-top:8px">บันทึกข้อมูล</div>
+  <div class="nav-item active" onclick="setPage(this,'upload')">
+    <span style="font-size:16px">⬆️</span> ช่องทางอัปโหลด
+  </div>
+  <div class="nav-item" onclick="setPage(this,'elec')">
+    <span style="font-size:16px">⚡</span> ไฟฟ้า
+    <span class="nav-badge">S2</span>
+  </div>
+  <div class="nav-item" onclick="setPage(this,'water')">
+    <span style="font-size:16px">💧</span> น้ำ
+    <span class="nav-badge">S3</span>
+  </div>
+  <div class="nav-item" onclick="setPage(this,'waste')">
+    <span style="font-size:16px">🗑️</span> ขยะ
+    <span class="nav-badge">S3</span>
+  </div>
+  <div class="nav-item" onclick="setPage(this,'fuel')">
+    <span style="font-size:16px">⛽</span> เชื้อเพลิง
+    <span class="nav-badge">S1</span>
+  </div>
+  <div class="sidebar-section" style="margin-top:8px">ข้อมูลหลัก</div>
+  <div class="nav-item" onclick="setPage(this,'points')">
+    <span style="font-size:16px">📍</span> จุดพักขยะ
+  </div>
+  <div class="nav-item" onclick="setPage(this,'ef')">
+    <span style="font-size:16px">🔢</span> Emission Factors
+  </div>
+  <div class="sidebar-section" style="margin-top:8px">ระบบ</div>
+  <div class="nav-item" onclick="setPage(this,'users')">
+    <span style="font-size:16px">👤</span> ผู้ใช้งาน
+  </div>
+  <div class="nav-item" onclick="setPage(this,'settings')">
+    <span style="font-size:16px">⚙️</span> ตั้งค่า
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+
+  <!-- BREADCRUMB + TITLE -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <span style="color:var(--text-muted)">หน้าหลัก</span>
+      <span style="color:var(--gray3)">/</span>
+      <span>ช่องทางอัปโหลด</span>
+    </div>
+    <h1 class="page-title">ช่องทางอัปโหลด</h1>
+    <p class="page-subtitle">อัปโหลดและประมวลผลเอกสารโดยใช้กล้องมือถือหรืออัปโหลดไฟล์ — Scope 1, 2, 3</p>
+  </div>
+
+  <!-- SCOPE BANNER -->
+  <div class="scope-banner">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span class="scope-num">Scope 3</span>
+        <span class="scope-label">Waste Generation &amp; Water Consumption</span>
+      </div>
+      <div class="scope-meta">กำลังบันทึกข้อมูล: พฤศจิกายน 2568 · ศิริราช + คณะ</div>
+    </div>
+    <div class="scope-pills">
+      <span class="scope-pill active">3.1 น้ำประปา</span>
+      <span class="scope-pill active">3.5 ขยะ</span>
+      <span class="scope-pill">3.13 ผู้เช่า</span>
+      <span class="scope-pill" style="background:rgba(76,175,80,.2);color:#81C784">ขณะนี้สามารถบันทึกได้เฉพาะไฟฟ้าเท่านั้น ระบบน้ำและของเสียจะเปิดให้ใช้งานเร็ว ๆ นี้</span>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:#E67E22"></div>
+      <div class="kpi-label">ขยะรวมเดือนนี้</div>
+      <div class="kpi-value">365,740<span class="kpi-unit">kg</span></div>
+      <span class="kpi-delta down">↓ 3.2% จากเดือนก่อน</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:#1A5276"></div>
+      <div class="kpi-label">น้ำประปารวม (พ.ย.)</div>
+      <div class="kpi-value">138,038<span class="kpi-unit">ลบ.ม.</span></div>
+      <span class="kpi-delta up">↑ 1.4% จากเดือนก่อน</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:#1E8449"></div>
+      <div class="kpi-label">GHG Scope 3 รวม</div>
+      <div class="kpi-value">318.4<span class="kpi-unit">tCO₂eq</span></div>
+      <span class="kpi-delta down">↓ 9.1% จากเป้า</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-accent" style="background:#6C3483"></div>
+      <div class="kpi-label">สถานะการบันทึก</div>
+      <div class="kpi-value" style="font-size:15px;margin-top:4px">
+        <span class="chip chip-success">✓ ขยะ</span>
+        <span class="chip chip-warning" style="margin-left:4px">⏳ น้ำ</span>
+      </div>
+      <span class="kpi-delta neu">ครบ 1/2 โมดูล</span>
+    </div>
+  </div>
+
+  <!-- GHG SUMMARY PANEL -->
+  <div class="ghg-panel">
+    <div class="ghg-title">
+      🌍 สรุป GHG Scope 3 — พฤศจิกายน 2568
+      <span class="chip chip-info" style="margin-left:auto;font-size:11px">คำนวณอัตโนมัติ</span>
+    </div>
+    <div class="ghg-grid">
+      <div class="ghg-item water">
+        <div class="ghg-item-label">3.1 น้ำประปา</div>
+        <div class="ghg-item-val">109.7<span class="ghg-item-unit"> tCO₂eq</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">138,038 ลบ.ม. × 0.7944</div>
+      </div>
+      <div class="ghg-item general">
+        <div class="ghg-item-label">3.5 ขยะทั่วไป + อันตราย</div>
+        <div class="ghg-item-val">182.5<span class="ghg-item-unit"> tCO₂eq</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">229,772 kg × 0.794</div>
+      </div>
+      <div class="ghg-item infectious">
+        <div class="ghg-item-label">3.5 ขยะติดเชื้อ</div>
+        <div class="ghg-item-val">81.9<span class="ghg-item-unit"> tCO₂eq</span></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">132,195 kg × 0.619</div>
+      </div>
+    </div>
+    <div class="ghg-chart-area">
+      <div class="ghg-bar-seg" style="left:0;width:34.4%;background:#1A5276">น้ำ 34%</div>
+      <div class="ghg-bar-seg" style="left:34.4%;width:57.3%;background:#1E8449">ขยะทั่วไป 57%</div>
+      <div class="ghg-bar-seg" style="left:91.7%;width:8.3%;background:#E67E22;font-size:10px">ติดเชื้อ</div>
+    </div>
+    <div class="ghg-target-row">
+      <div class="ghg-target-icon">🎯</div>
+      <div>
+        <div class="ghg-target-text">รวม 318.4 tCO₂eq — ต่ำกว่าเป้าหมาย 9.1%</div>
+        <div class="ghg-target-sub">เป้าปี 2568: ≤ 3,297.8 tCO₂eq/ปี (ลด 6% จาก 3,508.28 tCO₂eq ปี 2567)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS STEPS -->
+  <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--gray2);padding:20px;margin-bottom:24px">
+    <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:14px">ขั้นตอนการบันทึกข้อมูลประจำเดือน</div>
+    <div class="timeline">
+      <div class="timeline-step done">
+        <div class="timeline-dot">✓</div>
+        <div class="timeline-label">กรอกข้อมูล<br>ขยะรายวัน</div>
+      </div>
+      <div class="timeline-step done">
+        <div class="timeline-dot">✓</div>
+        <div class="timeline-label">อัปโหลด<br>ใบแจ้งหนี้กำจัด</div>
+      </div>
+      <div class="timeline-step current">
+        <div class="timeline-dot">3</div>
+        <div class="timeline-label">กรอกมาตร<br>วัดน้ำ</div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot">4</div>
+        <div class="timeline-label">ยืนยัน<br>&amp; Submit</div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-dot">5</div>
+        <div class="timeline-label">Verified<br>by Manager</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD GRID -->
+  <div class="upload-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">โมดูลบันทึกข้อมูล</div>
+        <div class="section-subtitle">เลือกประเภทข้อมูลที่ต้องการบันทึก — รองรับ OCR จากภาพถ่ายและ PDF</div>
+      </div>
+    </div>
+    <div class="upload-grid">
+
+      <!-- WASTE MODULE -->
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-icon" style="background:var(--green-pale)">🗑️</div>
+          <div style="flex:1">
+            <div class="module-title">ขยะ — Waste</div>
+            <div class="module-desc">บันทึกน้ำหนักขยะรายวัน + ใบแจ้งหนี้ส่งกำจัด + รีไซเคิล</div>
+            <span class="module-scope-tag" style="background:var(--green-light);color:var(--green)">Scope 3.5</span>
+          </div>
+          <span class="chip chip-success">✓ บันทึกแล้ว</span>
+        </div>
+        <div class="module-body">
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="switchTab(this,'waste-daily','waste')">รายวัน</button>
+            <button class="tab-btn" onclick="switchTab(this,'waste-invoice','waste')">ใบแจ้งหนี้</button>
+            <button class="tab-btn" onclick="switchTab(this,'waste-recycle','waste')">รีไซเคิล</button>
+          </div>
+
+          <!-- WASTE DAILY TAB -->
+          <div id="waste-daily">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">วันที่ <span class="field-required">*</span></label>
+                <input type="date" class="field-input" value="2025-11-30">
+              </div>
+              <div class="field-group">
+                <label class="field-label">รอบการเก็บ <span class="field-required">*</span></label>
+                <select class="field-select">
+                  <option>เช้า (06:00–14:00)</option>
+                  <option>บ่าย (14:00–22:00)</option>
+                  <option>ดึก (22:00–06:00)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">สังกัด <span class="field-required">*</span></label>
+                <select class="field-select">
+                  <option>ศิริราช</option>
+                  <option>ศิริราชปิยมหาราชการรุณย์</option>
+                  <option>คณะพยาบาลศาสตร์</option>
+                  <option>คณะเทคนิคการแพทย์</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">จุดพักขยะ</label>
+                <select class="field-select">
+                  <option>โภชนาการ</option>
+                  <option>ตึกจุลชีววิทยา</option>
+                  <option>ตึกอุบัติเหตุ</option>
+                  <option>ตึกนวมินทรบพิตร 84 พรรษา</option>
+                  <option>— จุดพักอื่นๆ —</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:600;color:var(--gray5);margin-bottom:8px">น้ำหนักขยะแต่ละประเภท (kg) <span class="field-required">*</span></div>
+            <div class="waste-grid">
+              <div class="waste-input-card filled" onclick="focusInput(this)">
+                <div class="waste-type-label">แห้ง</div>
+                <input type="number" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:var(--navy);font-family:var(--font);outline:none" value="1,019">
+                <div class="waste-type-unit">kg</div>
+              </div>
+              <div class="waste-input-card filled" onclick="focusInput(this)">
+                <div class="waste-type-label">เปียก</div>
+                <input type="number" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:var(--navy);font-family:var(--font);outline:none" value="8,450">
+                <div class="waste-type-unit">kg</div>
+              </div>
+              <div class="waste-input-card filled" onclick="focusInput(this)">
+                <div class="waste-type-label">ติดเชื้อ</div>
+                <input type="number" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:#E67E22;font-family:var(--font);outline:none" value="6,650">
+                <div class="waste-type-unit">kg</div>
+              </div>
+              <div class="waste-input-card">
+                <div class="waste-type-label">อันตราย</div>
+                <input type="number" placeholder="0" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:var(--gray4);font-family:var(--font);outline:none">
+                <div class="waste-type-unit">kg</div>
+              </div>
+              <div class="waste-input-card">
+                <div class="waste-type-label">เคมีบำบัด</div>
+                <input type="number" placeholder="0" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:var(--gray4);font-family:var(--font);outline:none">
+                <div class="waste-type-unit">kg</div>
+              </div>
+              <div class="waste-input-card">
+                <div class="waste-type-label">รีไซเคิล</div>
+                <input type="number" placeholder="0" style="width:100%;border:none;background:none;text-align:center;font-size:18px;font-weight:700;color:var(--gray4);font-family:var(--font);outline:none">
+                <div class="waste-type-unit">kg</div>
+              </div>
+            </div>
+            <div class="waste-total-bar">
+              <span class="waste-total-label">น้ำหนักรวม (auto)</span>
+              <div><span class="waste-total-val">16,119</span> <span style="font-size:12px;color:var(--text-muted)">kg</span></div>
+            </div>
+          </div>
+
+          <!-- WASTE INVOICE TAB (hidden) -->
+          <div id="waste-invoice" style="display:none">
+            <div class="ocr-zone active-ocr" onclick="showOCR()">
+              <span class="ocr-icon">📸</span>
+              <div class="ocr-text">ถ่ายรูปหรืออัปโหลดใบแจ้งหนี้บริษัทกำจัดขยะ</div>
+              <div class="ocr-sub">รองรับ JPG, PDF · ขนาดสูงสุด 10 MB</div>
+              <span class="ocr-badge">✦ AI อ่านให้อัตโนมัติ</span>
+            </div>
+            <div class="ocr-result" id="ocr-result-box">
+              <div class="ocr-result-title">🤖 ผลการอ่านด้วย OCR — ความแม่นยำ 94%</div>
+              <div class="ocr-result-row"><span class="ocr-result-key">เดือน</span><span class="ocr-result-val">พฤศจิกายน 2568</span></div>
+              <div class="ocr-result-row"><span class="ocr-result-key">ขยะติดเชื้อ</span><span class="ocr-result-val">91,615 kg</span></div>
+              <div class="ocr-result-row"><span class="ocr-result-key">ค่าเก็บขน</span><span class="ocr-result-val">458,075 ฿</span></div>
+              <div class="ocr-result-row"><span class="ocr-result-key">ค่ากำจัด</span><span class="ocr-result-val">732,920 ฿</span></div>
+              <div class="ocr-result-row"><span class="ocr-result-key">รวมจ่าย</span><span class="ocr-result-val">1,190,995 ฿</span></div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="btn btn-primary" style="flex:1">✓ ยืนยันข้อมูล OCR</button>
+              <button class="btn btn-secondary">แก้ไขเอง</button>
+            </div>
+          </div>
+
+          <!-- RECYCLE TAB (hidden) -->
+          <div id="waste-recycle" style="display:none">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">ข้อมูลจากธนาคารขยะรีไซเคิล ม.มหิดล หรือกรอกเอง (kg/เดือน)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="field-group"><label class="field-label">กล่องกระดาษ</label><input type="number" class="field-input" placeholder="kg" value="34,365"></div>
+              <div class="field-group"><label class="field-label">ขวดน้ำ PET</label><input type="number" class="field-input" placeholder="kg" value="4,938"></div>
+              <div class="field-group"><label class="field-label">พลาสติกรวม</label><input type="number" class="field-input" placeholder="kg" value="3,364"></div>
+              <div class="field-group"><label class="field-label">ขวดแก้ว</label><input type="number" class="field-input" placeholder="kg" value="1,452"></div>
+              <div class="field-group"><label class="field-label">กระป๋องอะลูมิเนียม</label><input type="number" class="field-input" placeholder="kg"></div>
+              <div class="field-group"><label class="field-label">อื่นๆ</label><input type="number" class="field-input" placeholder="kg"></div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary">💾 บันทึกข้อมูล</button>
+            <button class="btn btn-secondary">ล้างข้อมูล</button>
+            <button class="btn btn-ocr">📸 OCR ใบชั่งน้ำหนัก</button>
+            <span class="required-note">* จำเป็นต้องกรอก</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WATER MODULE -->
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-icon" style="background:var(--navy-pale)">💧</div>
+          <div style="flex:1">
+            <div class="module-title">น้ำ — Water</div>
+            <div class="module-desc">มาตรวัดน้ำรายเดือน + บำบัดน้ำเสีย + รีไซเคิลน้ำ</div>
+            <span class="module-scope-tag" style="background:var(--navy-pale);color:var(--navy-mid)">Scope 3.1</span>
+          </div>
+          <span class="chip chip-warning">⏳ รอกรอก</span>
+        </div>
+        <div class="module-body">
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="switchTab(this,'water-meter','water')">มาตรวัดน้ำ</button>
+            <button class="tab-btn" onclick="switchTab(this,'water-ww','water')">บำบัดน้ำเสีย</button>
+          </div>
+
+          <!-- WATER METER TAB -->
+          <div id="water-meter">
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">เดือน <span class="field-required">*</span></label>
+                <input type="month" class="field-input" value="2025-11">
+              </div>
+              <div class="field-group">
+                <label class="field-label">วันที่อ่านมาตร <span class="field-required">*</span></label>
+                <input type="date" class="field-input" value="2025-11-30">
+              </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:600;color:var(--gray5);margin-bottom:8px">ยอดมาตรวัดน้ำ (ลูกบาศก์เมตร)</div>
+            <div class="meter-grid">
+              <div class="meter-card">
+                <div class="meter-point">ประตู 5 (เลขสะสม)</div>
+                <input type="number" style="font-size:22px;font-weight:700;color:var(--navy);border:none;background:none;font-family:var(--font);width:100%;outline:none" placeholder="xxxxxx">
+                <div class="meter-unit">ลบ.ม. สะสม</div>
+                <div class="meter-delta">→ หักค่า SiPH + เทคนิคฯ ด้านล่าง</div>
+              </div>
+              <div class="meter-card">
+                <div class="meter-point">ตึกสยามินทร์</div>
+                <input type="number" style="font-size:22px;font-weight:700;color:var(--navy);border:none;background:none;font-family:var(--font);width:100%;outline:none" placeholder="0">
+                <div class="meter-unit">ลบ.ม.</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:600;color:var(--gray5);margin:10px 0 6px">หักค่าใช้จ่ายหน่วยงานอื่น</div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label">หัก SiPH (ลบ.ม.)</label>
+                <input type="number" class="field-input" placeholder="0">
+                <div class="field-hint">อ่านจากมาตรวัดแยก SiPH</div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">หัก เทคนิคการแพทย์ (ลบ.ม.)</label>
+                <input type="number" class="field-input" placeholder="0">
+              </div>
+            </div>
+
+            <div class="water-calc-box">
+              <div class="water-calc-row">
+                <span>ประตู 5 gross</span>
+                <span class="water-calc-val">— ลบ.ม.</span>
+              </div>
+              <div class="water-calc-row">
+                <span>หัก SiPH + เทคนิคฯ</span>
+                <span class="water-calc-val">( — ) ลบ.ม.</span>
+              </div>
+              <div class="water-calc-row">
+                <span>ประตู 5 สุทธิ</span>
+                <span class="water-calc-val">— ลบ.ม.</span>
+              </div>
+              <div class="water-calc-row">
+                <span>+ ตึกสยามินทร์</span>
+                <span class="water-calc-val">— ลบ.ม.</span>
+              </div>
+              <div class="water-calc-row total">
+                <span>รวมทั้งหมด</span>
+                <span class="water-calc-val">= — ลบ.ม.</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">ค่าน้ำ (บาท) <span class="field-required">*</span></label>
+                  <input type="number" class="field-input" placeholder="0">
+                </div>
+                <div class="field-group">
+                  <label class="field-label">เลขที่ใบแจ้งหนี้ประปา</label>
+                  <input type="text" class="field-input" placeholder="MWA-2568-11-XXX">
+                </div>
+              </div>
+              <div class="ocr-zone" style="margin-top:8px;padding:12px" onclick="">
+                <span class="ocr-icon" style="font-size:20px">📷</span>
+                <div class="ocr-text" style="font-size:12px">ถ่ายรูปมาตรวัดน้ำ / อัปโหลดใบแจ้งหนี้ประปา</div>
+                <span class="ocr-badge" style="margin-top:4px">✦ OCR อ่านเลขมาตรให้</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- WASTEWATER TAB (hidden) -->
+          <div id="water-ww" style="display:none">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">ข้อมูลระบบบำบัดน้ำเสีย (ลูกบาศก์เมตร/เดือน)</div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">น้ำเข้าระบบ (ลบ.ม.) <span class="field-required">*</span></label><input type="number" class="field-input" placeholder="~125,000"></div>
+              <div class="field-group"><label class="field-label">น้ำทิ้งออก (ลบ.ม.) <span class="field-required">*</span></label><input type="number" class="field-input" placeholder="~123,000"></div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">น้ำรีไซเคิล (ลบ.ม.)</label><input type="number" class="field-input" placeholder="~3,800"></div>
+              <div class="field-group"><label class="field-label">% Recovery (auto)</label><input type="text" class="field-input" placeholder="auto calc" readonly style="background:var(--gray1);color:var(--text-muted)"></div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">pH น้ำทิ้ง</label><input type="number" step="0.1" class="field-input" placeholder="6.0–8.0"></div>
+              <div class="field-group"><label class="field-label">BOD น้ำทิ้ง (mg/L)</label><input type="number" class="field-input" placeholder="ตามมาตรฐาน"></div>
+            </div>
+            <div class="field-row full">
+              <div class="field-group"><label class="field-label">หมายเหตุ / ผลวิเคราะห์คุณภาพน้ำ</label><textarea class="field-input" rows="2" placeholder="ผลการตรวจวิเคราะห์คุณภาพน้ำทิ้ง..."></textarea></div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn btn-primary">💾 บันทึกข้อมูลน้ำ</button>
+            <button class="btn btn-secondary">ล้างข้อมูล</button>
+            <button class="btn btn-ocr">📸 OCR ใบแจ้งหนี้</button>
+            <span class="required-note">* จำเป็นต้องกรอก</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /upload-grid -->
+  </div><!-- /upload-section -->
+
+  <!-- HISTORY TABLE -->
+  <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--gray2);padding:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:16px;font-weight:700;color:var(--navy)">ประวัติการบันทึกล่าสุด</div>
+      <div style="display:flex;gap:8px">
+        <select class="field-select" style="width:auto;font-size:12px;padding:5px 8px">
+          <option>พฤศจิกายน 2568</option>
+          <option>ตุลาคม 2568</option>
+        </select>
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 12px">📥 Export Excel</button>
+      </div>
+    </div>
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>วันที่</th>
+          <th>โมดูล</th>
+          <th>สังกัด</th>
+          <th>รายละเอียด</th>
+          <th>น้ำหนัก / ปริมาณ</th>
+          <th>GHG (tCO₂eq)</th>
+          <th>สถานะ</th>
+          <th>ผู้บันทึก</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>30/11/2568</td>
+          <td><span class="chip chip-success" style="font-size:10px">🗑️ ขยะ</span></td>
+          <td>ศิริราช</td>
+          <td>ขยะรายวัน รอบดึก · จุดพักโภชนาการ</td>
+          <td><strong>16,119</strong> kg</td>
+          <td>6.42</td>
+          <td><span class="chip chip-success">✓ Verified</span></td>
+          <td>สมชาย น.</td>
+        </tr>
+        <tr>
+          <td>29/11/2568</td>
+          <td><span class="chip chip-success" style="font-size:10px">🗑️ ขยะ</span></td>
+          <td>ศิริราช</td>
+          <td>ขยะรายวัน รอบเช้า+บ่าย</td>
+          <td><strong>22,054</strong> kg</td>
+          <td>8.78</td>
+          <td><span class="chip chip-success">✓ Verified</span></td>
+          <td>สมชาย น.</td>
+        </tr>
+        <tr>
+          <td>30/11/2568</td>
+          <td><span class="chip chip-info" style="font-size:10px">🚛 ส่งกำจัด</span></td>
+          <td>ศิริราช + ปิยฯ</td>
+          <td>ใบแจ้งหนี้ขยะติดเชื้อ · OCR · INV-2568-11-SI</td>
+          <td><strong>132,195</strong> kg</td>
+          <td>81.83</td>
+          <td><span class="chip chip-warning">⏳ รอ Manager</span></td>
+          <td>OCR + กนกวรรณ ส.</td>
+        </tr>
+        <tr>
+          <td>30/11/2568</td>
+          <td><span class="chip chip-info" style="font-size:10px">💧 น้ำ</span></td>
+          <td>ศิริราช</td>
+          <td>มาตรวัดน้ำ ประตู 5 + สยามินทร์</td>
+          <td><strong>—</strong> ลบ.ม.</td>
+          <td>—</td>
+          <td><span class="chip" style="background:var(--orange-light);color:var(--orange);font-size:10px">⏳ รอกรอก</span></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="text-align:center;padding:10px 0 0;font-size:12px;color:var(--text-muted)">แสดง 4 รายการล่าสุด · <a href="#" style="color:var(--navy-mid);font-weight:500">ดูทั้งหมด →</a></div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function switchTab(btn, showId, group) {
+  const par = btn.closest('.module-body');
+  par.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const tabs = { waste: ['waste-daily','waste-invoice','waste-recycle'], water: ['water-meter','water-ww'] };
+  (tabs[group]||[]).forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = id===showId ? 'block' : 'none';
+  });
+}
+function setPage(el, page) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+function showOCR() {}
+function focusInput(card) { card.querySelector('input').focus(); }
+</script>
+</body>
+</html>
